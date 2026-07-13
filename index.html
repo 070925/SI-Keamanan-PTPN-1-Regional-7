@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description" content="Sistem Informasi Keamanan PTPN 1 Regional 7 - Cloud Edition (Supabase)" />
+  <meta name="author" content="Zainal Abidin Basri" />
+  <meta name="theme-color" content="#006400" />
+  <title>SI KEAMANAN PTPN 1 REGIONAL 7</title>
+
+  <!-- Favicon: pakai favicon.ico lokal atau logo online -->
+  <link rel="icon" type="image/png" href="https://app.zaro.ai/api/console/workspaces/oss/read?workspace_id=1e7b5dac-5cea-4e4a-ada0-c407b60ead98&object_id=public-8ad6df81-6823-4bd8-9fcf-eb1bcd562637" />
+
+  <!-- Library Eksternal CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <script>
+    window._forceHideLoading = setTimeout(function() {
+      var ls = document.getElementById('loadingScreen');
+      if (ls) {
+        ls.classList.add('hide');
+        setTimeout(function() { if (ls.parentNode) ls.parentNode.removeChild(ls); }, 400);
+      }
+    }, 5000);
+  </script>
+</head>
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loader-content">
+      <div class="loader-logo">
+        <img src="https://app.zaro.ai/api/console/workspaces/oss/read?workspace_id=1e7b5dac-5cea-4e4a-ada0-c407b60ead98&object_id=public-8ad6df81-6823-4bd8-9fcf-eb1bcd562637" alt="Logo PTPN 1 Reg 7" style="width:100%;height:100%;object-fit:contain;" />
+      </div>
+      <h4 class="mt-3 text-white fw-bold">SI KEAMANAN PTPN 1</h4>
+      <p class="text-white-50 mb-3">Regional 7 · Cloud Edition</p>
+      <div class="spinner-border text-warning" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="login-page d-none">
+    <div class="login-bg-overlay"></div>
+    <div class="container">
+      <div class="row justify-content-center align-items-center min-vh-100 py-4">
+        <div class="col-xl-4 col-lg-5 col-md-7 col-sm-9 col-11" data-aos="zoom-in" data-aos-duration="600">
+          <div class="login-card glass-card">
+            <div class="text-center mb-4">
+              <div class="login-logo">
+                <img src="https://app.zaro.ai/api/console/workspaces/oss/read?workspace_id=1e7b5dac-5cea-4e4a-ada0-c407b60ead98&object_id=public-8ad6df81-6823-4bd8-9fcf-eb1bcd562637" alt="Logo PTPN 1 Reg 7" style="width:100%;height:100%;object-fit:contain;" />
+              </div>
+              <h3 class="fw-bold text-gradient mt-3 mb-1">SI KEAMANAN</h3>
+              <p class="text-muted fw-bold mb-0">PTPN 1 REGIONAL 7</p>
+              <small class="text-muted d-block mt-1">Cloud Edition · Supabase</small>
+            </div>
+
+            <form id="loginForm" novalidate>
+              <div class="mb-3">
+                <label class="form-label fw-semibold"><i class="fas fa-user me-1 text-success"></i> Username</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="fas fa-user text-success"></i></span>
+                  <input type="text" id="username" class="form-control" placeholder="Masukkan username" autocomplete="username" required />
+                </div>
+                <div class="invalid-feedback">Username tidak boleh kosong</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold"><i class="fas fa-lock me-1 text-success"></i> Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white"><i class="fas fa-lock text-success"></i></span>
+                  <input type="password" id="password" class="form-control" placeholder="Masukkan password" autocomplete="current-password" required />
+                  <button type="button" class="btn btn-outline-secondary" id="togglePassword">
+                    <i class="fas fa-eye" id="eyeIcon"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback">Password tidak boleh kosong</div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="rememberMe" />
+                  <label class="form-check-label text-dark" for="rememberMe">Ingat Saya</label>
+                </div>
+                <a href="#" id="forgotPassword" class="text-success text-decoration-none small fw-semibold">Lupa Password?</a>
+              </div>
+
+              <button type="submit" class="btn btn-login w-100 ripple" id="btnLogin">
+                <span id="loginText"><i class="fas fa-right-to-bracket me-2"></i> LOGIN</span>
+                <span id="loginLoading" class="d-none">
+                  <span class="spinner-border spinner-border-sm me-2"></span> Memproses...
+                </span>
+              </button>
+            </form>
+          </div>
+          <p class="text-center text-white-50 mt-3 small px-3">&copy; 2026 PTPN 1 Regional 7 — Designed by Zainal Abidin Basri</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD WRAPPER (sama seperti versi lama) -->
+  <section id="dashboardPage" class="dashboard-wrapper d-none">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="d-flex align-items-center gap-2">
+          <div class="sidebar-logo">
+            <img src="https://app.zaro.ai/api/console/workspaces/oss/read?workspace_id=1e7b5dac-5cea-4e4a-ada0-c407b60ead98&object_id=public-8ad6df81-6823-4bd8-9fcf-eb1bcd562637" alt="Logo PTPN 1 Reg 7" style="width:100%;height:100%;object-fit:contain;" />
+          </div>
+          <div class="sidebar-title">
+            <h6 class="mb-0 fw-bold">SI KEAMANAN</h6>
+            <small>PTPN 1 Regional 7</small>
+          </div>
+        </div>
+        <button class="btn btn-sm text-white d-lg-none" id="closeSidebar" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li><a href="#" class="menu-item active" data-page="dashboard"><i class="fas fa-gauge-high"></i> <span>Dashboard</span></a></li>
+        <li><a href="#" class="menu-item" data-page="personel"><i class="fas fa-users"></i> <span>Data Personel</span></a></li>
+        <li><a href="#" class="menu-item" data-page="absensi"><i class="fas fa-clipboard-user"></i> <span>Absensi</span></a></li>
+        <li><a href="#" class="menu-item" data-page="patroli"><i class="fas fa-route"></i> <span>Patroli</span></a></li>
+        <li><a href="#" class="menu-item" data-page="laporan"><i class="fas fa-shield-halved"></i> <span>Kelola Laporan</span></a></li>
+        <li><a href="#" class="menu-item" data-page="afd"><i class="fas fa-sitemap"></i> <span>Kelola AFD</span></a></li>
+        <li><a href="#" class="menu-item" data-page="field"><i class="fas fa-th"></i> <span>Kelola Field/Blok</span></a></li>
+        <li><a href="#" class="menu-item" data-page="kemandoran"><i class="fas fa-signs-post"></i> <span>Kelola Kemandoran</span></a></li>
+        <li><a href="#" class="menu-item" data-page="petugas"><i class="fas fa-id-badge"></i> <span>Kelola Petugas</span></a></li>
+        <li><a href="#" class="menu-item" data-page="user"><i class="fas fa-user-shield"></i> <span>Kelola User</span></a></li>
+        <li><a href="#" class="menu-item" data-page="laporan_akhir"><i class="fas fa-file-signature"></i> <span>Laporan Akhir</span></a></li>
+        <li><a href="#" class="menu-item" data-page="dokumentasi"><i class="fas fa-images"></i> <span>Dokumentasi</span></a></li>
+        <li><a href="#" class="menu-item" data-page="peta"><i class="fas fa-map-location-dot"></i> <span>Peta Lokasi</span></a></li>
+        <li><a href="#" class="menu-item" data-page="statistik"><i class="fas fa-chart-line"></i> <span>Statistik</span></a></li>
+        <li><a href="#" class="menu-item" data-page="pengaturan"><i class="fas fa-gear"></i> <span>Pengaturan</span></a></li>
+        <li><a href="#" class="menu-item text-warning" id="btnLogout"><i class="fas fa-right-from-bracket"></i> <span>Logout</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <small class="text-white-50">v3.0.0 Cloud · &copy; 2026</small>
+      </div>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <header class="top-header glass-card">
+        <div class="d-flex align-items-center gap-2 header-left">
+          <button class="btn-icon" id="toggleSidebar" aria-label="Toggle sidebar"><i class="fas fa-bars"></i></button>
+          <nav aria-label="breadcrumb" class="d-none d-sm-block">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><i class="fas fa-home"></i></li>
+              <li class="breadcrumb-item active" id="breadcrumbPage">Dashboard</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="header-search d-none d-lg-flex">
+          <i class="fas fa-search"></i>
+          <input type="text" id="quickSearch" placeholder="Pencarian cepat..." />
+        </div>
+
+        <div class="d-flex align-items-center gap-1 gap-md-2 header-right">
+          <div class="digital-clock d-none d-md-block">
+            <div id="digitalDate" class="clock-date">--</div>
+            <div id="digitalTime" class="clock-time">--:--:--</div>
+          </div>
+          <button class="btn-icon d-none d-md-inline-flex" id="btnFullscreen" title="Fullscreen"><i class="fas fa-expand"></i></button>
+          <button class="btn-icon" id="btnDarkMode" title="Dark Mode"><i class="fas fa-moon"></i></button>
+          <button class="btn-icon position-relative" id="btnNotif" title="Notifikasi">
+            <i class="fas fa-bell"></i>
+            <span class="notif-badge">3</span>
+          </button>
+          <div class="dropdown">
+            <button class="btn-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <img id="userAvatar" src="https://ui-avatars.com/api/?name=Admin&background=006400&color=fff" alt="User" />
+              <span class="d-none d-md-inline" id="userNameTop">Admin</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#" data-page="pengaturan"><i class="fas fa-user-gear me-2"></i>Profil</a></li>
+              <li><a class="dropdown-item" href="#" data-page="pengaturan"><i class="fas fa-cog me-2"></i>Pengaturan</a></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><a class="dropdown-item text-danger" href="#" id="btnLogout2"><i class="fas fa-right-from-bracket me-2"></i>Logout</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-container" id="pageContainer">
+
+        <!-- DASHBOARD -->
+        <div class="page-section active" id="page-dashboard">
+          <div class="page-header">
+            <div>
+              <h3 class="fw-bold mb-1">Selamat Datang, <span id="welcomeUser" class="text-gradient">Admin</span> 👋</h3>
+              <p class="text-muted mb-0"><span id="todayDate">--</span> · Ringkasan sistem keamanan hari ini</p>
+            </div>
+            <div class="weather-widget d-none d-md-flex" data-aos="fade-left">
+              <i class="fas fa-cloud-sun"></i>
+              <div>
+                <div class="fw-bold">28°C</div>
+                <small>Berawan · Lampung</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2 g-md-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-1"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-body"><p class="stat-label">Jumlah Personel</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-2"><div class="stat-icon"><i class="fas fa-user-check"></i></div><div class="stat-body"><p class="stat-label">Personel Aktif</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-3"><div class="stat-icon"><i class="fas fa-user-shield"></i></div><div class="stat-body"><p class="stat-label">Personel Bertugas</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-4"><div class="stat-icon"><i class="fas fa-file-lines"></i></div><div class="stat-body"><p class="stat-label">Laporan Hari Ini</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-5"><div class="stat-icon"><i class="fas fa-route"></i></div><div class="stat-body"><p class="stat-label">Patroli Hari Ini</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-6"><div class="stat-icon"><i class="fas fa-sitemap"></i></div><div class="stat-body"><p class="stat-label">Total AFD</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-7"><div class="stat-icon"><i class="fas fa-th"></i></div><div class="stat-body"><p class="stat-label">Total Field/Blok</p><h3 class="stat-value" data-count="0">0</h3></div></div></div>
+            <div class="col-6 col-md-4 col-xl-3"><div class="stat-card gradient-8"><div class="stat-icon"><i class="fas fa-bell"></i></div><div class="stat-body"><p class="stat-label">Alarm Aktif</p><h3 class="stat-value" data-count="2">0</h3></div></div></div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-8"><div class="chart-card"><div class="chart-header"><h6><i class="fas fa-chart-column text-success"></i> Grafik Laporan Bulanan</h6><span class="badge bg-success-subtle text-success">2026</span></div><div class="chart-wrap"><canvas id="chartLaporan"></canvas></div></div></div>
+            <div class="col-lg-4"><div class="chart-card"><div class="chart-header"><h6><i class="fas fa-shield-halved text-warning"></i> Status Keamanan</h6><span class="badge bg-warning-subtle text-warning">Realtime</span></div><div class="chart-wrap"><canvas id="chartStatus"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="chart-card"><div class="chart-header"><h6><i class="fas fa-user-check text-success"></i> Grafik Kehadiran</h6></div><div class="chart-wrap"><canvas id="chartKehadiran"></canvas></div></div></div>
+            <div class="col-lg-6"><div class="chart-card"><div class="chart-header"><h6><i class="fas fa-route text-success"></i> Grafik Patroli</h6></div><div class="chart-wrap"><canvas id="chartPatroli"></canvas></div></div></div>
+          </div>
+        </div>
+
+        <!-- DATA PERSONEL -->
+        <div class="page-section" id="page-personel">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-users text-success"></i> Data Personel</h3><p class="text-muted mb-0">Kelola data personel keamanan PTPN 1 Regional 7</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="personel"><i class="fas fa-plus me-1"></i> Tambah Data</button><button class="btn btn-outline-success" data-export="personel"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="personel" placeholder="🔍 Cari personel..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>ID</th><th>Nama</th><th>NIK</th><th>Jabatan</th><th>Shift</th><th>No HP</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyPersonel"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- ABSENSI -->
+        <div class="page-section" id="page-absensi">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-clipboard-user text-success"></i> Absensi Personel</h3><p class="text-muted mb-0">Catat kehadiran personel keamanan</p></div></div>
+          <div class="row g-3">
+            <div class="col-lg-4"><div class="content-card text-center"><div class="mb-3"><div id="absensiDate" class="fw-bold">--</div><div id="absensiClock" class="clock-time" style="font-size:2rem">--:--:--</div></div>
+              <div class="d-grid gap-2"><button class="btn btn-success btn-lg ripple" id="btnCheckIn"><i class="fas fa-right-to-bracket me-2"></i> Check In</button><button class="btn btn-outline-secondary btn-lg ripple" id="btnCheckOut"><i class="fas fa-right-from-bracket me-2"></i> Check Out</button></div></div></div>
+            <div class="col-lg-8"><div class="content-card">
+              <div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0 fw-bold"><i class="fas fa-list me-2 text-success"></i> Riwayat Absensi Hari Ini</h6></div>
+              <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>Nama</th><th>Masuk</th><th>Keluar</th><th>Status</th></tr></thead><tbody id="bodyAbsensi"></tbody></table></div>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- PATROLI -->
+        <div class="page-section" id="page-patroli">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-route text-success"></i> Patroli</h3><p class="text-muted mb-0">Catat dan monitoring patroli</p></div></div>
+          <div class="row g-3">
+            <div class="col-lg-5"><div class="content-card">
+              <h6 class="fw-bold mb-3"><i class="fas fa-plus-circle text-success me-2"></i>Laporan Patroli Baru</h6>
+              <form id="formPatroli">
+                <div class="mb-2"><label class="form-label fw-semibold small">Petugas</label><input type="text" class="form-control" id="patroliPetugas" placeholder="Nama petugas" required /></div>
+                <div class="mb-2"><label class="form-label fw-semibold small">Lokasi Patroli</label><select class="form-select" id="patroliLokasi"><option>Pos Utama</option><option>Gerbang 1</option><option>Gerbang 2</option><option>Gudang</option><option>Pabrik</option><option>Kebun</option></select></div>
+                <div class="mb-2"><label class="form-label fw-semibold small">Catatan</label><textarea class="form-control" id="patroliCatatan" rows="2" placeholder="Temuan / catatan patroli"></textarea></div>
+                <button type="submit" class="btn btn-success w-100 ripple"><i class="fas fa-save me-2"></i>Simpan Patroli</button>
+              </form>
+            </div></div>
+            <div class="col-lg-7"><div class="content-card"><h6 class="fw-bold mb-3"><i class="fas fa-history text-success me-2"></i>Riwayat Patroli</h6><div class="patroli-list" id="patroliList"></div></div></div>
+          </div>
+        </div>
+
+        <!-- KELOLA LAPORAN -->
+        <div class="page-section" id="page-laporan">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-shield-halved text-success"></i> Kelola Laporan</h3><p class="text-muted mb-0">Kelola laporan kejadian dan insiden keamanan</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="laporan"><i class="fas fa-plus me-1"></i> Tambah Laporan</button><button class="btn btn-outline-success" data-export="laporan"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="laporan" placeholder="🔍 Cari laporan..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>ID</th><th>Tanggal</th><th>Lokasi</th><th>Jenis</th><th>Prioritas</th><th>Status</th><th>Petugas</th><th>Aksi</th></tr></thead><tbody id="bodyLaporan"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- KELOLA AFD -->
+        <div class="page-section" id="page-afd">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-sitemap text-success"></i> Kelola AFD</h3><p class="text-muted mb-0">Kelola data Afdeling (AFD) perkebunan</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="afd"><i class="fas fa-plus me-1"></i> Tambah AFD</button><button class="btn btn-outline-success" data-export="afd"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="afd" placeholder="🔍 Cari AFD..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>Kode AFD</th><th>Nama AFD</th><th>Luas (Ha)</th><th>Manager</th><th>Lokasi</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyAfd"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- KELOLA FIELD -->
+        <div class="page-section" id="page-field">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-th text-success"></i> Kelola Field/Blok</h3><p class="text-muted mb-0">Kelola data field/blok perkebunan</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="field"><i class="fas fa-plus me-1"></i> Tambah Field</button><button class="btn btn-outline-success" data-export="field"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="field" placeholder="🔍 Cari field/blok..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>Kode Blok</th><th>Nama Field</th><th>AFD</th><th>Luas (Ha)</th><th>Tahun Tanam</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyField"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- KELOLA KEMANDORAN -->
+        <div class="page-section" id="page-kemandoran">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-signs-post text-success"></i> Kelola Kemandoran</h3><p class="text-muted mb-0">Kelola data kemandoran perkebunan</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="kemandoran"><i class="fas fa-plus me-1"></i> Tambah Kemandoran</button><button class="btn btn-outline-success" data-export="kemandoran"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="kemandoran" placeholder="🔍 Cari kemandoran..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>Kode</th><th>Nama Kemandoran</th><th>Mandor</th><th>AFD</th><th>Jumlah Anggota</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyKemandoran"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- KELOLA PETUGAS -->
+        <div class="page-section" id="page-petugas">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-id-badge text-success"></i> Kelola Petugas</h3><p class="text-muted mb-0">Kelola data petugas keamanan</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="petugas"><i class="fas fa-plus me-1"></i> Tambah Petugas</button><button class="btn btn-outline-success" data-export="petugas"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="petugas" placeholder="🔍 Cari petugas..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>NIP</th><th>Nama</th><th>Jabatan</th><th>Wilayah</th><th>No HP</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyPetugas"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- KELOLA USER -->
+        <div class="page-section" id="page-user">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-user-shield text-success"></i> Kelola User</h3><p class="text-muted mb-0">Kelola akun pengguna sistem</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="user"><i class="fas fa-plus me-1"></i> Tambah User</button><button class="btn btn-outline-success" data-export="user"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="user" placeholder="🔍 Cari user..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>Username</th><th>Nama Lengkap</th><th>Email</th><th>Role</th><th>Terakhir Login</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyUser"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- LAPORAN AKHIR -->
+        <div class="page-section" id="page-laporan_akhir">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-file-signature text-success"></i> Laporan Akhir</h3><p class="text-muted mb-0">Kelola dan cetak dokumen laporan akhir</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="laporan_akhir"><i class="fas fa-plus me-1"></i> Buat Laporan Akhir</button><button class="btn btn-outline-success" data-export="laporan_akhir"><i class="fas fa-file-excel me-1"></i> Export</button></div></div>
+          <div class="content-card">
+            <div class="table-toolbar"><input type="text" class="form-control form-control-sm search-input" data-search="laporan_akhir" placeholder="🔍 Cari laporan akhir..." /></div>
+            <div class="table-responsive"><table class="table table-hover align-middle"><thead class="table-success"><tr><th>ID</th><th>Judul Laporan</th><th>Periode</th><th>Penyusun</th><th>Tanggal Dibuat</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bodyLaporan_akhir"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- DOKUMENTASI -->
+        <div class="page-section" id="page-dokumentasi">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-images text-success"></i> Dokumentasi</h3><p class="text-muted mb-0">Galeri dokumentasi kegiatan keamanan</p></div>
+          <div class="d-flex gap-2 flex-wrap"><button class="btn btn-success ripple" data-crud="add" data-entity="dokumentasi"><i class="fas fa-plus me-1"></i> Tambah Dokumentasi</button></div></div>
+          <div class="row g-3" id="gridDokumentasi"></div>
+        </div>
+
+        <!-- PETA -->
+        <div class="page-section" id="page-peta">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-map-location-dot text-success"></i> Peta Lokasi</h3><p class="text-muted mb-0">Peta area PTPN 1 Regional 7</p></div></div>
+          <div class="content-card p-0 overflow-hidden" style="border-radius:var(--radius-md);"><div id="mapPeta" class="map-container"></div></div>
+        </div>
+
+        <!-- STATISTIK -->
+        <div class="page-section" id="page-statistik">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-chart-line text-success"></i> Statistik</h3><p class="text-muted mb-0">Analisis data keamanan</p></div></div>
+          <div class="row g-3">
+            <div class="col-md-6"><div class="chart-card"><h6 class="fw-bold mb-3">Tren Laporan Bulanan</h6><div class="chart-wrap"><canvas id="chartStatLaporan"></canvas></div></div></div>
+            <div class="col-md-6"><div class="chart-card"><h6 class="fw-bold mb-3">Distribusi Jenis Kejadian</h6><div class="chart-wrap"><canvas id="chartStatJenis"></canvas></div></div></div>
+            <div class="col-md-6"><div class="chart-card"><h6 class="fw-bold mb-3">Tingkat Kehadiran</h6><div class="chart-wrap"><canvas id="chartStatHadir"></canvas></div></div></div>
+            <div class="col-md-6"><div class="chart-card"><h6 class="fw-bold mb-3">Efektivitas Patroli</h6><div class="chart-wrap"><canvas id="chartStatPatroli"></canvas></div></div></div>
+          </div>
+        </div>
+
+        <!-- PENGATURAN -->
+        <div class="page-section" id="page-pengaturan">
+          <div class="page-header"><div><h3 class="fw-bold mb-1"><i class="fas fa-gear text-success"></i> Pengaturan</h3><p class="text-muted mb-0">Pengaturan profil dan tampilan</p></div></div>
+          <div class="row g-3">
+            <div class="col-lg-6"><div class="content-card">
+              <h6 class="fw-bold mb-3"><i class="fas fa-user-circle text-success me-2"></i>Profil Pengguna</h6>
+              <div class="text-center mb-3"><img id="profilAvatar" src="https://ui-avatars.com/api/?name=Admin&background=006400&color=fff" alt="Avatar" class="profile-avatar" /></div>
+              <form id="formPengaturan">
+                <div class="mb-2"><label class="form-label fw-semibold small">Nama Lengkap</label><input type="text" class="form-control" id="setNama" /></div>
+                <div class="mb-2"><label class="form-label fw-semibold small">Foto Profil (lokal)</label><input type="file" class="form-control" id="uploadAvatar" accept="image/*" /></div>
+                <div class="mb-2"><label class="form-label fw-semibold small">Password Baru</label><input type="password" class="form-control" id="setPassword" placeholder="Kosongkan jika tidak berubah" /></div>
+                <button type="submit" class="btn btn-success w-100 ripple"><i class="fas fa-save me-2"></i>Simpan Pengaturan</button>
+              </form>
+            </div></div>
+            <div class="col-lg-6"><div class="content-card">
+              <h6 class="fw-bold mb-3"><i class="fas fa-palette text-success me-2"></i>Tema Tampilan</h6>
+              <div class="mb-3">
+                <div class="form-check"><input class="form-check-input" type="radio" name="tema" id="temaLight" checked /><label class="form-check-label" for="temaLight"><i class="fas fa-sun me-2 text-warning"></i>Terang</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="tema" id="temaDark" /><label class="form-check-label" for="temaDark"><i class="fas fa-moon me-2 text-primary"></i>Gelap</label></div>
+              </div>
+              <hr />
+              <h6 class="fw-bold mb-3"><i class="fas fa-info-circle text-success me-2"></i>Tentang Aplikasi</h6>
+              <p class="small text-muted mb-1"><strong>SI Keamanan PTPN 1 Regional 7</strong></p>
+              <p class="small text-muted mb-1">Versi: <strong>3.0.0 Cloud Edition (Supabase)</strong></p>
+              <p class="small text-muted mb-0">© 2026 Zainal Abidin Basri</p>
+            </div></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </section>
+
+  <button class="btn btn-success back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></button>
+
+  <!-- ===== SCRIPTS (URUTAN PENTING!) ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Supabase JS Client (WAJIB dimuat sebelum config & script.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Konfigurasi Supabase (WAJIB dimuat sebelum script.js) -->
+  <script src="supabase-config.js"></script>
+
+  <!-- Main App Script -->
+  <script src="script.js"></script>
+</body>
+</html>
