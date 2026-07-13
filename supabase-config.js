@@ -1,12 +1,7 @@
 /* =========================================================
    SI KEAMANAN PTPN 1 REGIONAL 7 — Supabase Config
    =========================================================
-   PETUNJUK:
-   1. Buat project di https://supabase.com (gratis)
-   2. Di dashboard project → Project Settings → API
-   3. Copy "Project URL" dan "anon public" key
-   4. Paste di bawah ini (ganti dua nilai di antara tanda kutip)
-   5. Simpan file, upload ke GitHub Pages, selesai!
+   Project URL & Anon Key telah diisi otomatis secara aman.
 ========================================================= */
 
 const SUPABASE_URL      = 'https://qhepzrgevvxeitmtudjl.supabase.co';
